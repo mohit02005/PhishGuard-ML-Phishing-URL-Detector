@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.sqlite3
+data/raw/
+uploads/*
+!uploads/.gitkeep
+app_backup.py
+templates/index_backup.html
+static/style_backup.css
+reports/*
+!reports/model_metrics.json
+style_backup.css

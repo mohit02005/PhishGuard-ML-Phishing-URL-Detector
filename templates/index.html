@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHISHGUARD // Threat Intelligence Console</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body data-has-result="{{ 'true' if result else 'false' }}">
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">P<span>G</span></div>
+            <div>
+                <h2>PHISHGUARD</h2>
+                <p>THREAT INTELLIGENCE</p>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN OPERATIONS</div>
+
+        <button class="nav-link active" data-view="command">
+            <span class="nav-icon">⌂</span>
+            <span>Command Center</span>
+            <span class="nav-arrow">›</span>
+        </button>
+
+        <button class="nav-link" data-view="scanner">
+            <span class="nav-icon">⌕</span>
+            <span>Threat Scanner</span>
+            <span class="nav-arrow">›</span>
+        </button>
+
+        <button class="nav-link" data-view="intelligence">
+            <span class="nav-icon">◈</span>
+            <span>Threat Intelligence</span>
+            <span class="nav-arrow">›</span>
+        </button>
+
+        <div class="nav-heading secondary-heading">MODEL LAB</div>
+
+        <button class="nav-link" data-view="ml">
+            <span class="nav-icon">⌘</span>
+            <span>ML Insights</span>
+            <span class="nav-arrow">›</span>
+        </button>
+
+        <button class="nav-link" data-view="features">
+            <span class="nav-icon">▦</span>
+            <span>Feature Intelligence</span>
+            <span class="nav-arrow">›</span>
+        </button>
+
+        <button class="nav-link" data-view="history">
+            <span class="nav-icon">◷</span>
+            <span>Investigation History</span>
+            <span class="nav-arrow">›</span>
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="engine-status">
+                <span class="pulse-dot"></span>
+                <span>LOCAL MODEL ONLINE</span>
+            </div>
+            <div class="engine-details">
+                RANDOM FOREST<br>
+                OFFLINE URL ANALYSIS<br>
+                VERSION 1.0
+            </div>
+            <div class="sidebar-user">
+                <div class="user-avatar">PG</div>
+                <div>
+                    <strong>PHISHGUARD</strong>
+                    <small>SECURITY CONSOLE</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>PHISHGUARD</span>
+                <span class="crumb-separator">//</span>
+                <span id="current-page">COMMAND CENTER</span>
+            </div>
+
+            <div class="topbar-right">
+                <div class="local-mode">
+                    <span class="pulse-dot"></span>
+                    LOCAL MODE
+                </div>
+                <div class="version-tag">BUILD 1.0.0</div>
+            </div>
+        </header>
+
+        <div class="page-content">
+
+            <!-- COMMAND CENTER -->
+            <section class="view active" id="view-command">
+                <div class="hero">
+                    <div class="hero-content">
+                        <div class="eyebrow"><span class="tiny-dot"></span> THREAT MONITORING SYSTEM</div>
+                        <h1>COMMAND <span>CENTER</span></h1>
+                        <p>
+                            URL intelligence, machine-learning analysis and
+                            phishing threat assessment in one workspace.
+                        </p>
+                        <button class="primary-button" data-go="scanner">
+                            INITIALIZE SCAN <span>→</span>
+                        </button>
+                    </div>
+                    <div class="hero-graphic">
+                        <div class="orbit orbit-one"></div>
+                        <div class="orbit orbit-two"></div>
+                        <div class="orbit orbit-three"></div>
+                        <div class="core-shield">⬡</div>
+                        <div class="orbit-label label-top">URL INTELLIGENCE</div>
+                        <div class="orbit-label label-bottom">MODEL ACTIVE</div>
+                    </div>
+                    <div class="hero-code">01001000<br>10110101<br>01001101<br>11001010</div>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-index">01 / SYSTEM OVERVIEW</span>
+                        <h2>Operational Metrics</h2>
+                    </div>
+                    <span class="live-tag"><span class="pulse-dot"></span> SESSION DATA</span>
+                </div>
+
+                <div class="overview-grid">
+                    <article class="metric-card">
+                        <div class="metric-top">
+                            <span>COMPLETED SCANS</span><span class="metric-icon">⌕</span>
+                        </div>
+                        <strong class="metric-number">{{ history|length }}</strong>
+                        <span class="metric-description">This application session</span>
+                        <div class="metric-line green-line"></div>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-top">
+                            <span>PHISHING VERDICTS</span><span class="metric-icon red-text">⚑</span>
+                        </div>
+                        <strong class="metric-number red-text">
+                            {{ history|selectattr('prediction', 'equalto', 'Phishing')|list|length }}
+                        </strong>
+                        <span class="metric-description">Model classifications</span>
+                        <div class="metric-line red-line"></div>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-top">
+                            <span>MODEL ACCURACY</span><span class="metric-icon">⌘</span>
+                        </div>
+                        <strong class="metric-number">
+                            {% if model_metrics %}
+                                {{ "%.1f"|format(model_metrics.get('test_accuracy', 0) * 100) }}<small>%</small>
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+                        <span class="metric-description">Held-out test split</span>
+                        <div class="metric-line blue-line"></div>
+                    </article>
+
+                    <article class="metric-card">
+                        <div class="metric-top">
+                            <span>FEATURE VECTORS</span><span class="metric-icon">▦</span>
+                        </div>
+                        <strong class="metric-number">23</strong>
+                        <span class="metric-description">Lexical URL features</span>
+                        <div class="metric-line purple-line"></div>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <article class="console-panel">
+                        <div class="panel-topline">
+                            <div>
+                                <span class="section-index">02 / MODEL STATUS</span>
+                                <h3>Detection Engine</h3>
+                            </div>
+                            <span class="status-chip"><span class="pulse-dot"></span> READY</span>
+                        </div>
+                        <div class="engine-card">
+                            <div class="engine-symbol">⌘</div>
+                            <div class="engine-info">
+                                <strong>RANDOM FOREST CLASSIFIER</strong>
+                                <span>Supervised machine-learning model</span>
+                            </div>
+                            <span class="engine-version">v1.0</span>
+                        </div>
+                        <div class="engine-facts">
+                            <div><span>TRAINING SAMPLE</span><strong>
+                                {{ "{:,}".format(model_metrics.get('unique_urls_used', 0)) if model_metrics else 'N/A' }}
+                            </strong></div>
+                            <div><span>INPUT FEATURES</span><strong>23</strong></div>
+                            <div><span>ANALYSIS MODE</span><strong>LOCAL / OFFLINE</strong></div>
+                        </div>
+                        <button class="text-button" data-go="ml">VIEW MODEL PERFORMANCE →</button>
+                    </article>
+
+                    <article class="console-panel quick-panel">
+                        <div class="panel-topline">
+                            <div>
+                                <span class="section-index">03 / QUICK ACCESS</span>
+                                <h3>Operations</h3>
+                            </div>
+                            <span class="panel-symbol">⌁</span>
+                        </div>
+                        <button class="operation-button" data-go="scanner">
+                            <span class="operation-icon">⌕</span>
+                            <span><strong>Launch URL Scanner</strong><small>Analyze a URL with the ML model</small></span>
+                            <span class="operation-arrow">→</span>
+                        </button>
+                        <button class="operation-button" data-go="ml">
+                            <span class="operation-icon">⌘</span>
+                            <span><strong>Inspect ML Metrics</strong><small>Review model evaluation results</small></span>
+                            <span class="operation-arrow">→</span>
+                        </button>
+                        <button class="operation-button" data-go="history">
+                            <span class="operation-icon">◷</span>
+                            <span><strong>Open Investigations</strong><small>Review recent URL assessments</small></span>
+                            <span class="operation-arrow">→</span>
+                        </button>
+                    </article>
+                </div>
+
+                <article class="console-panel recent-panel">
+                    <div class="panel-topline">
+                        <div>
+                            <span class="section-index">04 / ACTIVITY MONITOR</span>
+                            <h3>Recent Investigations</h3>
+                        </div>
+                        <button class="text-button" data-go="history">VIEW ALL →</button>
+                    </div>
+                    {% if history %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr><th>URL</th><th>MODEL VERDICT</th><th>PHISHING SCORE</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for item in history[:5] %}
+                                <tr>
+                                    <td class="url-column">{{ item.url }}</td>
+                                    <td>
+                                        {% if item.prediction == 'Phishing' %}
+                                        <span class="verdict-pill phishing-pill">PHISHING</span>
+                                        {% else %}
+                                        <span class="verdict-pill legit-pill">LEGITIMATE</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.probability }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <span class="empty-symbol">⌕</span>
+                        <strong>NO INVESTIGATIONS RECORDED</strong>
+                        <p>Initialize a URL scan to populate the activity monitor.</p>
+                        <button class="text-button" data-go="scanner">START FIRST SCAN →</button>
+                    </div>
+                    {% endif %}
+                </article>
+            </section>
+
+            <!-- THREAT SCANNER -->
+            <section class="view" id="view-scanner">
+                <div class="page-title">
+                    <span class="section-index">05 / URL INSPECTION</span>
+                    <h1>THREAT <span>SCANNER</span></h1>
+                    <p>Submit a URL for local feature extraction and Random Forest classification.</p>
+                </div>
+
+                <article class="scanner-console">
+                    <div class="scanner-header">
+                        <span><span class="pulse-dot"></span> SCANNER INPUT TERMINAL</span>
+                        <span>MODE: PASSIVE URL ANALYSIS</span>
+                    </div>
+                    <form method="POST" action="/" id="scan-form">
+                        <label for="url">TARGET URL</label>
+                        <div class="target-input">
+                            <span class="input-prefix">URL://</span>
+                            <input type="text" id="url" name="url"
+                                   maxlength="2048"
+                                   placeholder="Enter a URL to analyze..."
+                                   value="{{ submitted_url }}" required>
+                            <button type="submit" class="scan-button">ANALYZE ↗</button>
+                        </div>
+                        <div class="input-footer">
+                            <span>23 FEATURE EXTRACTION RULES</span>
+                            <span>NO WEBSITE VISIT / NO NETWORK REQUEST</span>
+                        </div>
+                    </form>
+                    <div class="quick-tests">
+                        <span>QUICK TEST INPUTS:</span>
+                        <button type="button" class="example-url" data-url="https://www.example.com">Example domain</button>
+                        <button type="button" class="example-url" data-url="http://secure-account-verify.example.com/login">Suspicious pattern</button>
+                    </div>
+                </article>
+
+                {% if error %}
+                <div class="error-box"><strong>INPUT ERROR</strong> {{ error }}</div>
+                {% endif %}
+
+                {% if result %}
+                <div class="section-heading">
+                    <div><span class="section-index">06 / SCAN OUTPUT</span><h2>Analysis Result</h2></div>
+                    <span class="live-tag">LATEST PREDICTION</span>
+                </div>
+
+                <div class="result-layout">
+                    <article class="result-main">
+                        <div class="result-kicker">RANDOM FOREST CLASSIFICATION</div>
+                        {% if result.prediction == 'Phishing' %}
+                        <div class="big-verdict red-text">⚠ PHISHING DETECTED</div>
+                        {% else %}
+                        <div class="big-verdict green-text">✓ LEGITIMATE CLASSIFICATION</div>
+                        {% endif %}
+                        <div class="result-url">{{ result.url }}</div>
+
+                        <div class="score-grid">
+                            <div class="score-box">
+                                <span>PHISHING PROBABILITY</span>
+                                <strong class="red-text">{{ result.phishing_probability }}%</strong>
+                                <div class="score-track"><i class="red-fill" style="width:{{ result.phishing_probability }}%"></i></div>
+                            </div>
+                            <div class="score-box">
+                                <span>LEGITIMATE PROBABILITY</span>
+                                <strong class="green-text">{{ result.legitimate_probability }}%</strong>
+                                <div class="score-track"><i class="green-fill" style="width:{{ result.legitimate_probability }}%"></i></div>
+                            </div>
+                        </div>
+                        <p class="disclaimer">{{ result.warning }}</p>
+                    </article>
+
+                    <article class="console-panel indicators-panel">
+                        <span class="section-index">07 / STRUCTURAL CHECKS</span>
+                        <h3>URL Indicators</h3>
+                        {% for indicator in result.risk_indicators %}
+                        <div class="risk-row"><span>!</span>{{ indicator }}</div>
+                        {% else %}
+                        <div class="risk-row clear-row"><span>✓</span>No configured warning indicators found.</div>
+                        {% endfor %}
+                        <p class="muted-note">Heuristic indicators are not proof of malicious activity.</p>
+                        <button class="text-button" data-go="features">INSPECT ALL FEATURES →</button>
+                    </article>
+                </div>
+                {% else %}
+                <div class="scanner-placeholder">
+                    <div class="scanner-rings"><span>PG</span></div>
+                    <h3>AWAITING TARGET INPUT</h3>
+                    <p>Enter a URL above to initiate a local machine-learning assessment.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- THREAT INTELLIGENCE -->
+            <section class="view" id="view-intelligence">
+                <div class="page-title">
+                    <span class="section-index">08 / INVESTIGATION WORKSPACE</span>
+                    <h1>THREAT <span>INTELLIGENCE</span></h1>
+                    <p>Prediction evidence and structural indicators from the most recent scan.</p>
+                </div>
+
+                {% if result %}
+                <div class="intel-grid">
+                    <article class="console-panel intel-verdict">
+                        <span class="section-index">LATEST MODEL VERDICT</span>
+                        {% if result.prediction == 'Phishing' %}
+                        <div class="big-verdict red-text">PHISHING</div>
+                        {% else %}
+                        <div class="big-verdict green-text">LEGITIMATE</div>
+                        {% endif %}
+                        <p class="muted-note">{{ result.url }}</p>
+                        <div class="probability-number">{{ result.phishing_probability }}<small>%</small></div>
+                        <div class="probability-caption">MODEL PHISHING PROBABILITY</div>
+                        <div class="score-track large-track"><i class="red-fill" style="width:{{ result.phishing_probability }}%"></i></div>
+                    </article>
+
+                    <article class="console-panel">
+                        <span class="section-index">STRUCTURAL RISK OBSERVATIONS</span>
+                        <h3>Indicator Breakdown</h3>
+                        {% for indicator in result.risk_indicators %}
+                        <div class="risk-row"><span>!</span>{{ indicator }}</div>
+                        {% else %}
+                        <div class="risk-row clear-row"><span>✓</span>No configured warning indicators found.</div>
+                        {% endfor %}
+                    </article>
+                </div>
+
+                <article class="console-panel">
+                    <span class="section-index">INVESTIGATION NOTE</span>
+                    <h3>How to interpret this result</h3>
+                    <p class="body-copy">
+                        This assessment is based on lexical URL characteristics and a trained
+                        Random Forest model. The probability is a model estimate for the
+                        supplied input, not a verified reputation score.
+                    </p>
+                    <p class="body-copy">
+                        PhishGuard does not visit the website, inspect its live content,
+                        query external threat feeds or guarantee a URL's safety.
+                        Verify suspicious results using approved security procedures.
+                    </p>
+                </article>
+                {% else %}
+                <div class="empty-state large-empty">
+                    <span class="empty-symbol">◈</span>
+                    <strong>NO ACTIVE INVESTIGATION</strong>
+                    <p>Run a URL scan to view threat intelligence details here.</p>
+                    <button class="primary-button" data-go="scanner">OPEN THREAT SCANNER →</button>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- ML INSIGHTS -->
+            <section class="view" id="view-ml">
+                <div class="page-title">
+                    <span class="section-index">09 / MODEL LABORATORY</span>
+                    <h1>ML <span>INSIGHTS</span></h1>
+                    <p>Held-out evaluation results from the trained Random Forest classifier.</p>
+                </div>
+
+                {% if model_metrics %}
+                {% set report = model_metrics.get('classification_report', {}) %}
+                {% set phishing = report.get('Phishing', {}) %}
+                {% set legitimate = report.get('Legitimate', {}) %}
+                {% set matrix = model_metrics.get('confusion_matrix', []) %}
+
+                <div class="ml-metrics">
+                    <div class="metric-card">
+                        <span>TEST ACCURACY</span>
+                        <strong>{{ "%.2f"|format(model_metrics.get('test_accuracy', 0) * 100) }}%</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>PHISHING PRECISION</span>
+                        <strong>{{ "%.3f"|format(phishing.get('precision', 0)) }}</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>PHISHING RECALL</span>
+                        <strong>{{ "%.3f"|format(phishing.get('recall', 0)) }}</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>PHISHING F1-SCORE</span>
+                        <strong>{{ "%.3f"|format(phishing.get('f1-score', 0)) }}</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <article class="console-panel">
+                        <span class="section-index">10 / CLASSIFICATION METRICS</span>
+                        <h3>Per-Class Evaluation</h3>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>CLASS</th><th>PRECISION</th><th>RECALL</th><th>F1-SCORE</th><th>SUPPORT</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Phishing</td><td>{{ "%.3f"|format(phishing.get('precision', 0)) }}</td><td>{{ "%.3f"|format(phishing.get('recall', 0)) }}</td><td>{{ "%.3f"|format(phishing.get('f1-score', 0)) }}</td><td>{{ phishing.get('support', 0) }}</td></tr>
+                                    <tr><td>Legitimate</td><td>{{ "%.3f"|format(legitimate.get('precision', 0)) }}</td><td>{{ "%.3f"|format(legitimate.get('recall', 0)) }}</td><td>{{ "%.3f"|format(legitimate.get('f1-score', 0)) }}</td><td>{{ legitimate.get('support', 0) }}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="console-panel">
+                        <span class="section-index">11 / CONFUSION MATRIX</span>
+                        <h3>Prediction Outcomes</h3>
+                        {% if matrix and matrix|length >= 2 %}
+                        <div class="matrix-grid">
+                            <div class="matrix-cell">
+                                <strong>{{ matrix[0][0] }}</strong><span>TRUE PHISHING</span>
+                            </div>
+                            <div class="matrix-cell false-cell">
+                                <strong>{{ matrix[0][1] }}</strong><span>FALSE LEGITIMATE</span>
+                            </div>
+                            <div class="matrix-cell false-cell">
+                                <strong>{{ matrix[1][0] }}</strong><span>FALSE PHISHING</span>
+                            </div>
+                            <div class="matrix-cell">
+                                <strong>{{ matrix[1][1] }}</strong><span>TRUE LEGITIMATE</span>
+                            </div>
+                        </div>
+                        <p class="muted-note">Rows are actual classes; columns are predicted classes. Class order: phishing, legitimate.</p>
+                        {% else %}
+                        <p class="muted-note">Confusion matrix unavailable in the metrics file.</p>
+                        {% endif %}
+                    </article>
+                </div>
+
+
+                <article class="console-panel importance-panel">
+                    <span class="section-index">12 / MODEL INTERPRETABILITY</span>
+                    <h3>Top Random Forest Features</h3>
+                    <p class="muted-note">
+                        Global feature importance from the trained model.
+                        Higher values indicate greater contribution to the
+                        model's overall impurity reduction.
+                    </p>
+
+                    {% for item in feature_importances %}
+                    <div class="importance-row">
+                        <div class="importance-label">
+                            <span>{{ item.name }}</span>
+                            <strong>{{ "%.3f"|format(item.percent) }}%</strong>
+                        </div>
+                        <div class="importance-track">
+                            <div style="width: {{ item.bar_width }}%"></div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="muted-note">Feature importance is unavailable.</p>
+                    {% endfor %}
+
+                    <p class="muted-note">
+                        These are global model-level values, not explanations
+                        for an individual URL prediction. Importance does not
+                        imply causation.
+                    </p>
+                </article>
+
+                <article class="console-panel">
+                    <span class="section-index">12 / TRAINING CONFIGURATION</span>
+                    <h3>Model Information</h3>
+                    <div class="engine-facts">
+                        <div><span>ALGORITHM</span><strong>RANDOM FOREST</strong></div>
+                        <div><span>SAMPLED RECORDS</span><strong>{{ "{:,}".format(model_metrics.get('unique_urls_used', 0)) }}</strong></div>
+                        <div><span>FEATURE COUNT</span><strong>{{ model_metrics.get('features', [])|length }}</strong></div>
+                        <div><span>RANDOM STATE</span><strong>{{ model_metrics.get('random_state', 'N/A') }}</strong></div>
+                    </div>
+                    <p class="body-copy">These metrics describe the saved held-out test split. They are not a guarantee of performance on new or real-world phishing campaigns.</p>
+                </article>
+                {% else %}
+                <div class="empty-state large-empty">
+                    <strong>MODEL METRICS NOT FOUND</strong>
+                    <p>Run python train_model.py to create the evaluation report.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- FEATURE INTELLIGENCE -->
+            <section class="view" id="view-features">
+                <div class="page-title">
+                    <span class="section-index">13 / FEATURE LABORATORY</span>
+                    <h1>FEATURE <span>INTELLIGENCE</span></h1>
+                    <p>Inspect the lexical characteristics extracted from the most recent URL.</p>
+                </div>
+
+                {% if result %}
+                <article class="console-panel">
+                    <div class="panel-topline">
+                        <div><span class="section-index">CURRENT INPUT</span><h3 class="feature-url">{{ result.url }}</h3></div>
+                        <span class="status-chip">23 FEATURES</span>
+                    </div>
+                    <div class="feature-table">
+                        {% for name, value in result.features.items() %}
+                        <div class="feature-line">
+                            <span>{{ name.replace('_', ' ') }}</span>
+                            <strong>{{ "%.5f"|format(value) }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </article>
+                {% else %}
+                <div class="empty-state large-empty">
+                    <span class="empty-symbol">▦</span>
+                    <strong>FEATURE VECTORS NOT AVAILABLE</strong>
+                    <p>Scan a URL to inspect its extracted feature values.</p>
+                    <button class="primary-button" data-go="scanner">ANALYZE A URL →</button>
+                </div>
+                {% endif %}
+
+                <article class="console-panel">
+                    <span class="section-index">FEATURE EXTRACTION NOTES</span>
+                    <h3>What the model examines</h3>
+                    <div class="feature-groups">
+                        <div><strong>URL STRUCTURE</strong><span>Length, path, query and fragments.</span></div>
+                        <div><strong>DOMAIN STRUCTURE</strong><span>Hostname length, subdomains, hyphens and IP-address hosts.</span></div>
+                        <div><strong>OBFUSCATION SIGNALS</strong><span>Punycode, special characters, encoding and URL symbols.</span></div>
+                        <div><strong>TEXTUAL SIGNALS</strong><span>Digit ratios and configured suspicious keywords.</span></div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- INVESTIGATION HISTORY -->
+            <section class="view" id="view-history">
+                <div class="page-title">
+                    <span class="section-index">14 / CASE MANAGEMENT</span>
+                    <h1>INVESTIGATION <span>HISTORY</span></h1>
+                    <p>Review URL assessments recorded during this application session.</p>
+                </div>
+
+                <article class="console-panel">
+                    <div class="panel-topline">
+                        <div><span class="section-index">SESSION RECORDS</span><h3>Scan Register</h3></div>
+                        <span class="status-chip">{{ history|length }} RECORDS</span>
+                    </div>
+
+                    <form class="history-controls" method="GET" action="/#history">
+                        <input
+                            type="search"
+                            name="search"
+                            placeholder="Search scanned URLs..."
+                            value="{{ search_query }}"
+                        >
+
+                        <select name="verdict">
+                            <option value="ALL" {% if verdict_filter == 'ALL' %}selected{% endif %}>ALL VERDICTS</option>
+                            <option value="Phishing" {% if verdict_filter == 'Phishing' %}selected{% endif %}>PHISHING</option>
+                            <option value="Legitimate" {% if verdict_filter == 'Legitimate' %}selected{% endif %}>LEGITIMATE</option>
+                        </select>
+
+                        <button type="submit">FILTER RECORDS</button>
+                        <a href="/#history" class="history-reset">CLEAR</a>
+                        <a href="/export-history.csv" class="history-export">EXPORT CSV ↓</a>
+                    </form>
+
+                    {% if history %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>URL</th><th>MODEL VERDICT</th><th>PHISHING PROBABILITY</th></tr></thead>
+                            <tbody>
+                                {% for item in history %}
+                                <tr>
+                                    <td class="url-column">{{ item.url }}</td>
+                                    <td>
+                                        {% if item.prediction == 'Phishing' %}
+                                        <span class="verdict-pill phishing-pill">PHISHING</span>
+                                        {% else %}
+                                        <span class="verdict-pill legit-pill">LEGITIMATE</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.probability }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <span class="empty-symbol">◷</span>
+                        <strong>NO SCAN RECORDS</strong>
+                        <p>Your latest scan results will appear here during this application session.</p>
+                        <button class="text-button" data-go="scanner">START URL ANALYSIS →</button>
+                    </div>
+                    {% endif %}
+                </article>
+                <p class="muted-note">History is held in application memory and is cleared when the Flask server restarts.</p>
+            </section>
+
+            <footer>
+                PHISHGUARD // LOCAL URL INTELLIGENCE // EDUCATIONAL PROTOTYPE
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<script>
+(function () {
+    const views = document.querySelectorAll(".view");
+    const navLinks = document.querySelectorAll(".nav-link");
+    const pageTitle = document.getElementById("current-page");
+
+    const pageNames = {
+        command: "COMMAND CENTER",
+        scanner: "THREAT SCANNER",
+        intelligence: "THREAT INTELLIGENCE",
+        ml: "ML INSIGHTS",
+        features: "FEATURE INTELLIGENCE",
+        history: "INVESTIGATION HISTORY"
+    };
+
+    function showView(name) {
+        const target = document.getElementById("view-" + name);
+        if (!target) return;
+
+        views.forEach(view => view.classList.remove("active"));
+        target.classList.add("active");
+
+        navLinks.forEach(link => {
+            link.classList.toggle("active", link.dataset.view === name);
+        });
+
+        pageTitle.textContent = pageNames[name] || "COMMAND CENTER";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        history.replaceState(null, "", "#" + name);
+    }
+
+    navLinks.forEach(link => {
+        link.addEventListener("click", () => showView(link.dataset.view));
+    });
+
+    document.querySelectorAll("[data-go]").forEach(button => {
+        button.addEventListener("click", () => showView(button.dataset.go));
+    });
+
+    document.querySelectorAll(".example-url").forEach(button => {
+        button.addEventListener("click", () => {
+            showView("scanner");
+            const input = document.getElementById("url");
+            input.value = button.dataset.url;
+            input.focus();
+        });
+    });
+
+    const initialView = window.location.hash.replace("#", "");
+    const validViews = Object.keys(pageNames);
+
+    if (document.body.dataset.hasResult === "true") {
+        showView("scanner");
+    } else if (validViews.includes(initialView)) {
+        showView(initialView);
+    } else {
+        showView("command");
+    }
+})();
+</script>
+
+</body>
+</html>
