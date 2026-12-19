@@ -54,3 +54,47 @@ This is an educational prototype. It analyzes URL text without visiting websites
 
 ## Project Status
 Version 1.0 - Working educational prototype.
+
+## Domain-Separated Model Evaluation
+
+The project includes two evaluation approaches:
+
+1. Random URL split: baseline evaluation.
+2. Domain-separated split: StratifiedGroupKFold evaluation
+   grouping records by the dataset Domain field.
+
+### Evaluation Comparison
+
+| Metric | Random Split | Domain Split |
+|---|---:|---:|
+| Accuracy | 99.43% | 99.50% |
+| Phishing Precision | 0.9990 | 0.9983 |
+| Phishing Recall | 0.9897 | 0.9917 |
+| Phishing F1-score | 0.9943 | 0.9950 |
+| Shared Domains | 343 | 0 |
+
+### Domain-Separated Evaluation Details
+
+- Training records: 48,000
+- Testing records: 12,000
+- Shared training/testing domains: 0
+- Algorithm: Random Forest
+- Features: 23
+
+The stricter evaluation groups records by domain to prevent
+the same dataset domain appearing in both training and testing.
+
+Reproduce this evaluation using:
+
+python evaluate_domain_split.py
+
+The domain-separated model is the current active model.
+
+### Evaluation Limitations
+
+Both evaluations use the same underlying UCI dataset.
+Domain separation reduces one form of data leakage but does
+not establish performance on independent real-world datasets.
+
+External validation and further testing are necessary
+before making production security claims.

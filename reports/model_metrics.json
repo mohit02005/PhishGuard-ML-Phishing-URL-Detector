@@ -1,6 +1,13 @@
 {
+    "evaluation_type": "Domain-separated evaluation",
     "dataset": "UCI PhiUSIIL Phishing URL Dataset",
     "unique_urls_used": 60000,
+    "training_records": 48000,
+    "testing_records": 12000,
+    "training_domains": 45519,
+    "testing_domains": 11374,
+    "shared_domains": 0,
+    "random_state": 42,
     "features": [
         "url_length",
         "hostname_length",
@@ -26,46 +33,45 @@
         "percent_count",
         "double_slash_in_path"
     ],
-    "random_state": 42,
-    "test_accuracy": 0.9943333333333333,
+    "test_accuracy": 0.995,
     "confusion_matrix_labels": [
         "Phishing",
         "Legitimate"
     ],
     "confusion_matrix": [
         [
-            5938,
-            62
+            5950,
+            50
         ],
         [
-            6,
-            5994
+            10,
+            5990
         ]
     ],
     "classification_report": {
         "Phishing": {
-            "precision": 0.9989905787348586,
-            "recall": 0.9896666666666667,
-            "f1-score": 0.9943067649028801,
+            "precision": 0.9983221476510067,
+            "recall": 0.9916666666666667,
+            "f1-score": 0.9949832775919732,
             "support": 6000.0
         },
         "Legitimate": {
-            "precision": 0.9897622192866579,
-            "recall": 0.999,
-            "f1-score": 0.9943596549435966,
+            "precision": 0.9917218543046358,
+            "recall": 0.9983333333333333,
+            "f1-score": 0.9950166112956811,
             "support": 6000.0
         },
-        "accuracy": 0.9943333333333333,
+        "accuracy": 0.995,
         "macro avg": {
-            "precision": 0.9943763990107582,
-            "recall": 0.9943333333333333,
-            "f1-score": 0.9943332099232383,
+            "precision": 0.9950220009778212,
+            "recall": 0.995,
+            "f1-score": 0.9949999444438271,
             "support": 12000.0
         },
         "weighted avg": {
-            "precision": 0.9943763990107581,
-            "recall": 0.9943333333333333,
-            "f1-score": 0.9943332099232383,
+            "precision": 0.9950220009778212,
+            "recall": 0.995,
+            "f1-score": 0.9949999444438272,
             "support": 12000.0
         }
     }

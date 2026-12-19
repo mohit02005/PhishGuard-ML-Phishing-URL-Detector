@@ -13,3 +13,6 @@ static/style_backup.css
 reports/*
 !reports/model_metrics.json
 style_backup.css
+/models/phishguard_random_split_baseline.joblib
+!reports/random_split_baseline_metrics.json
+/models/phishguard_domain_model.joblib
